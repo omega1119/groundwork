@@ -188,6 +188,14 @@ Shipwright builds a project end to end and refuses to report it as done until th
 has been verified by running every command in it. Use it when you want the discipline
 enforced by the agent rather than remembered by you.
 
+Four more agents implement model routing: `conductor`, `planner`, `developer` and
+`runner`. Each has a `model:` line in its frontmatter, and `conductor` hands each step of a
+request to the one whose model fits (Opus for planning, Sonnet for code, Haiku for
+mechanical work) as a subagent. **For work in this repo, `conductor` is the intended
+default entry point.** Picking it is the only way the routing happens without switching
+the model picker by hand. Setup, a test prompt and what is still unconfirmed are in
+[model-routing.md](model-routing.md).
+
 ### `workflows/checks.yml` and the PR template
 
 [.github/workflows/checks.yml](../.github/workflows/checks.yml) runs on push to `main`, on
@@ -211,6 +219,7 @@ documented, does the checker pass, are new dependencies pinned.
 | [docs/decisions/](decisions/) | Numbered architecture decision records. [0001](decisions/0001-record-decisions.md) is the one that establishes the practice. [0002](decisions/0002-engineering-heuristics.md) records where the "How to build it" rules came from. |
 | [docs/review-checklist.md](review-checklist.md) | Questions to put to a diff before calling it done, in the style of a Fagan inspection: real defect types only, a reader who is not the author, and a line added whenever a defect slips through. |
 | [docs/demo-infra.md](demo-infra.md) | A walkthrough script for demonstrating the infrastructure workflow. |
+| [docs/model-routing.md](model-routing.md) | How `conductor`, `planner`, `developer` and `runner` route work to Opus, Sonnet and Haiku, why, and how to set it up in VS Code. |
 | This file | The guide you are reading. |
 
 **Why ADRs.** Choices made while building get forgotten and then re-made differently, or

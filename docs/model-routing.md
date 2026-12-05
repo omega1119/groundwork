@@ -1,0 +1,198 @@
+# Model routing
+
+How this repo sends planning to Opus, code to Sonnet and mechanical work to Haiku without
+anyone switching the model picker by hand, why that is worth doing, and how to set it up in
+VS Code.
+
+**For work in this repo, start every chat from the `conductor` agent.** It is the intended
+default entry point. Without it the whole chat runs on one model, and the routing described
+here does not happen.
+
+Last checked against the VS Code documentation on 5 December 2026. The "What is verified
+and what is not" section says which claims were confirmed and which were not.
+
+## What you want, and why the picker does not do it
+
+You use VS Code with GitHub Copilot and can pick from many models. The split you want is:
+
+| Kind of work | Model |
+|---|---|
+| Planning, architecture, trade-offs, reviews, advice | Latest Opus |
+| Writing and changing code, tests and docs | Latest Sonnet |
+| Mechanical work: running a script, reading the file system, git state | Latest Haiku |
+
+The model picker holds one model for the whole chat. It has no setting that says "use Opus
+for planning and Haiku for running scripts". Auto and Copilot Fusion do choose models for
+you, but by their own rules, not by the task types above.
+
+What VS Code does offer is a `model:` line in a custom agent file, and the ability for one
+agent to hand work to another as a subagent. This repo combines the two: one agent per
+model, and a fourth agent that routes.
+
+## The four agents
+
+All four are in [.github/agents/](../.github/agents/).
+
+| Agent | Model line | Tools | Job |
+|---|---|---|---|
+| `conductor` | `Claude Sonnet 5.5 (copilot)` | `agent`, `todos`. Names `planner`, `developer`, `runner` in `agents:`. | Splits your request into steps, hands each to the right agent, reports back. Edits nothing and runs nothing itself. |
+| `planner` | `Claude Opus 5.5 (copilot)` | `search`, `fetch`, `problems`, `changes`, `todos`. No edit. | Planning, architecture, trade-offs, reviews. Returns a plan or advice, not code. |
+| `developer` | `Claude Sonnet 5.5 (copilot)` | `edit`, `search`, `runCommands`, `runTasks`, `problems`, `changes`, `todos` | Writes and edits code, tests and docs, then runs them. |
+| `runner` | `Claude Haiku 5.5 (copilot)` | `search`, `runCommands`, `runTasks`, `problems`, `changes`. No edit. | Runs commands, lists, reads and greps files, reports git state, returns the output verbatim. |
+
+Each subagent runs in its own context, on the model named in its own file, whatever the
+picker currently shows. The conductor itself is on Sonnet, so the picker shows Sonnet for
+the whole chat and never needs to change.
+
+## Why it matters
+
+1. **Cost and quality.** Each model has its own cost multiplier (the VS Code docs call the
+   unit AI credits). Opus is the expensive one and is worth it for reasoning, so `planner`
+   is read-only and kept to reasoning. Sonnet writes the code. Haiku does the cheap
+   mechanical steps. Routing does not make a chat cheaper by itself: subagents make their
+   own model requests, and the VS Code docs say a smaller main context does not
+   necessarily mean lower total usage. The saving comes from Haiku doing work that Sonnet
+   or Opus would otherwise do.
+2. **No mid-chat switching.** The model picker shows a banner saying that switching models
+   in the middle of a session resets the prompt cache and may cost more. Switching by hand
+   during a chat is therefore the costly way to do this. Subagents start in their own
+   context and do not disturb the main chat's cache.
+3. **Repeatable.** The routing is in the repo, so every clone gets the same behaviour and
+   a change to it shows up in a diff.
+
+## Using it
+
+1. Open Copilot Chat and pick `conductor` in the agent dropdown.
+2. VS Code applies the `model:` line from the agent file, so the model picker should switch
+   to Claude Sonnet 5.5 by itself. Leave it alone.
+3. **Do not choose Copilot Fusion.** Fusion picks or combines models itself, which
+   conflicts with the explicit routing.
+4. Talk normally. The conductor splits the request and delegates.
+
+`planner`, `developer` and `runner` can also be picked directly when you want a whole chat
+on one model, for example `planner` for a long design discussion.
+
+## Set it up in VS Code
+
+1. Use a recent VS Code with the GitHub Copilot Chat extension, signed in to an account
+   that has access to the three models.
+2. Open this repo as the workspace folder, so VS Code finds `.github/agents/`. Check that
+   `conductor.agent.md`, `planner.agent.md`, `developer.agent.md` and `runner.agent.md` are
+   all there.
+3. Open Chat and choose `conductor` from the agent dropdown. If it is missing, see
+   Troubleshooting below.
+4. Confirm the model picker now shows Claude Sonnet 5.5.
+5. Run the test prompt below and check the result.
+
+### Test prompt
+
+Paste this into a chat with `conductor` selected:
+
+```text
+Do these three steps, then output a table of step, agent, model.
+1. Plan whether this repo should add a CHANGELOG.md.
+2. List the files in .github/agents and report git status verbatim.
+3. Add a one-line note to TASKS.md and run python3 scripts/readme_check.py --text-only.
+```
+
+Expected routing:
+
+| Step | Should go to | Why |
+|---|---|---|
+| 1. Plan whether to add a CHANGELOG.md | `planner` | A trade-off, so reasoning. |
+| 2. List files, report git status | `runner` | Mechanical. |
+| 3. Edit TASKS.md and run the check | `developer` | An edit followed by a run. |
+
+Step 3 changes `TASKS.md`. Revert it afterwards if you only ran this as a test.
+
+### How to verify which model ran
+
+**Look at the subagent entries in the chat UI, not at the table the conductor prints.**
+In the test run, none of the subagents could say which model it was running on, so the
+conductor's table is its own claim and is not proof. In the Chat view, each subagent shows
+an indicator in the main conversation, and **Open Subagent** (when available) opens the
+delegated conversation so you can see its model and tool calls. The setting
+`chat.subagents.showCreditUsage` adds credit usage to the indicator and its hover details.
+It is off by default.
+
+## Changing a model
+
+When a newer model appears, edit the `model:` line in the relevant file in
+[.github/agents/](../.github/agents/). That is the one place to change.
+
+The value must match a string VS Code accepts. To see the accepted strings, open an
+`.agent.md` file, put the cursor after `model:` and press Ctrl+Space. The autocomplete
+list shows them. `model:` also accepts a list, which VS Code reads as a preference order,
+so a fallback can be named:
+
+```yaml
+model: ['Claude Opus 5.5 (copilot)', 'Claude Sonnet 5.5 (copilot)']
+```
+
+If the value does not match, VS Code silently uses whichever model is currently selected,
+with no error. A mistyped line therefore looks like it works. After any edit to a `model:`
+line, check the model of that subagent in the chat UI.
+
+## What is verified and what is not
+
+**Confirmed against the VS Code documentation** (custom agents, custom agent file
+reference and use subagents pages):
+
+- Selecting a custom agent applies the first available model in its `model:` field, and
+  the field can be a string or a list in preference order.
+- With the default `model-policy: preferred`, you can still pick another model, and your
+  choice stays for that conversation. `model-policy: required` limits the picker to the
+  agent's list. These agents do not set it.
+- A worker agent can be used as a subagent as long as `disable-model-invocation` is not
+  set to `true`. These agents leave it unset.
+- `chat.subagents.showCreditUsage` exists and is off by default.
+
+**Not confirmed. Treat as open:**
+
+- **The exact `model:` strings.** They were derived from the picker labels plus
+  `(copilot)` and have not been checked against the autocomplete list. The docs say the
+  accepted form depends on the harness: Copilot completions insert runtime model IDs, while
+  the Local harness uses `<model name> (<vendor>)` display names. Use autocomplete as the
+  authority.
+- **The `agents:` and `tools: ['agent']` lines in `conductor`.** The docs describe this
+  coordinator allowlist as a Local harness feature, and say the Copilot harness uses its
+  own `task` tool for delegation. The docs also say the Local harness is deprecated and
+  will be removed in February 2027. Which harness your chat uses, and whether the
+  allowlist is enforced there, has not been checked.
+- **A setting called `chat.customAgentInSubagent.enabled`.** It was suggested earlier from
+  memory. It does not appear in the custom agents, file reference or subagents pages, and
+  it is not in the user `settings.json` on the machine this was written on. Do not set it
+  on the strength of this repo. Two real subagent settings do exist, and neither is needed
+  here: `chat.subagents.showCreditUsage` and
+  `chat.subagents.allowInvocationsFromSubagents` (lets a subagent call another subagent,
+  which this setup does not do).
+- **Cost tier checks.** For Local, the docs say a model explicitly requested for a subagent
+  is checked against the main model's cost tier. Whether `planner` on Opus, started by a
+  `conductor` on Sonnet, is affected has not been checked. The chat UI will show it if it
+  is.
+
+## Troubleshooting
+
+**`conductor` is not in the agent dropdown.**
+Confirm the workspace folder is the repo root, so `.github/agents/` is visible, and check
+the file for frontmatter errors. The VS Code docs list file errors and `user-invocable:
+false` as the usual causes.
+
+**The conductor does the task itself instead of delegating.**
+Ask for it explicitly: "hand step 2 to runner". Then check the tool activity in the chat
+to tell actual delegation from a reply that only describes it. This is the symptom listed
+in the VS Code docs for the main agent not delegating.
+
+**Subagents never run.**
+Check the VS Code Copilot Chat documentation for the current subagent and custom agent
+settings, and for which harness the chat is using, since the delegation tools differ by
+harness.
+
+**Every subagent shows the same model.**
+A `model:` value did not match what VS Code accepts, and it fell back to the selected
+model. Re-pick the value from the Ctrl+Space autocomplete list.
+
+**Opus is used for something trivial.**
+The conductor tagged a mechanical step as planning. Say which agent the step belongs to,
+and if it keeps happening, tighten the routing table in
+[conductor.agent.md](../.github/agents/conductor.agent.md).

@@ -29,7 +29,7 @@ procedures:
 |---|---|
 | `.github/prompts/*.prompt.md` | Step lists behind `/new-project`, `/update-readme`, `/write-spec` and `/new-infra`. When asked for one of those, follow the file. |
 | `.github/agents/shipwright.agent.md` | A build-and-verify persona: build the smallest thing, run it, document from the transcript. |
-| `.github/agents/conductor.agent.md` | Routes work by model: `planner` (Opus) for planning and advice, `developer` (Sonnet) for code, `runner` (Haiku) for running commands and reading files. Each carries a `model:` line in its header. |
+| `.github/agents/conductor.agent.md` | Routes work by model: `planner` (Opus) for planning and advice, `developer` (Sonnet) for code, `runner` (Haiku) for running commands and reading files. Each carries a `model:` line in its header. In VS Code, `conductor` is the intended default entry point for work in this repo, because it is the only way the routing happens without switching the model picker by hand. Details: [docs/model-routing.md](docs/model-routing.md). |
 | `.github/instructions/*.instructions.md` | Rules for a file type, scoped by the `applyTo` glob in each header. Read the matching one before editing that kind of file. |
 | `docs/review-checklist.md` | Walk the diff through it before reporting done. |
 

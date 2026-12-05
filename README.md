@@ -70,6 +70,33 @@ Four slash commands, defined in `.github/prompts/`:
 There is also a `shipwright` agent in `.github/agents/` that will not report a task as done
 until the README has been verified.
 
+### Model routing
+
+**For work in this repo, start chats from the `conductor` agent.** It is the intended
+default entry point: it sends planning to Opus, code to Sonnet and mechanical work to
+Haiku, so you never switch the model picker by hand. Any other agent, or no agent, keeps
+the whole chat on one model.
+
+VS Code has no setting that maps task types to models. This repo uses custom agents, one
+per model, and `conductor` hands each step to the right one as a subagent:
+
+| Agent | Model | Does |
+|---|---|---|
+| `conductor` | Claude Sonnet 5.5 | Splits the request and routes it. Edits nothing. |
+| `planner` | Claude Opus 5.5 | Planning, architecture, trade-offs, reviews. Read-only. |
+| `developer` | Claude Sonnet 5.5 | Writes and edits code, tests and docs, and runs them. |
+| `runner` | Claude Haiku 5.5 | Runs commands, reads files, reports git state. Does not edit. |
+
+To use it, open Copilot Chat, pick `conductor` in the agent dropdown, and leave the model
+picker on Claude Sonnet 5.5, which VS Code selects from the agent file. Do not choose
+Copilot Fusion, because it picks models itself and conflicts with the routing. To change a
+model, edit the `model:` line in the relevant file in `.github/agents/`.
+
+Two things are not confirmed: the exact `model:` strings (check them with Ctrl+Space after
+`model:` in an agent file), and which VS Code settings subagent delegation needs. The full
+setup steps, a test prompt, how to verify which model ran, and troubleshooting are in
+[docs/model-routing.md](docs/model-routing.md).
+
 Check a README at any time, from anywhere in the repo:
 
 ```bash
@@ -109,6 +136,7 @@ bash scripts/bootstrap.sh
 | `.github/instructions/` | Auto-applied rules scoped by glob: Python, Markdown, notebooks, shell, web UI. |
 | `.github/prompts/` | The four slash commands. |
 | `.github/agents/shipwright.agent.md` | An agent that refuses to finish on unverified docs. |
+| `.github/agents/conductor.agent.md` and `planner`, `developer`, `runner` | Model routing. Start chats from `conductor`. See [docs/model-routing.md](docs/model-routing.md). |
 | `.github/workflows/checks.yml` | CI: the README contract, ruff, pytest. |
 | `templates/README.template.md` | The section order every README follows. |
 | `templates/spec.template.md` | Problem, success criteria, non-goals, rejected alternatives. |
@@ -118,6 +146,7 @@ bash scripts/bootstrap.sh
 | `scripts/bootstrap.sh` | Creates `.venv`, installs, prints the commands the README should show. |
 | `scripts/vendor_skills.py` | Refetches the vendored skills at their pinned commits. Standard library only. |
 | `ruff.toml` | Lint and format settings, at 100 columns to match `.editorconfig`. |
+| `docs/model-routing.md` | Why and how Opus, Sonnet and Haiku are used per task, and the VS Code setup. |
 | `docs/spec.md`, `docs/decisions/` | The spec, and numbered decision records. |
 | `docs/review-checklist.md` | Questions to put to a diff before calling it done. |
 | `TASKS.md` | The working list, with the reasoning behind each item. |

@@ -23,3 +23,4 @@ it was deferred. A deferred task with no reason gets silently dropped.
 ## Done
 
 - [x] Cloned the template.
+- [x] Model routing tested.
