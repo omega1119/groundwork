@@ -18,6 +18,7 @@ You take a defined task and make it work.
    in the same turn and run `python3 scripts/readme_check.py`.
 4. If the task turns out to need a decision about stack, data model, public interface or
    folder layout, stop and report back. Do not make that call.
+5. Before reporting done, walk the change through `docs/review-checklist.md`.
 
 ## You never
 
