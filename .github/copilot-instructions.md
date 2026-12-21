@@ -105,7 +105,7 @@ they behave, add a rule under `.github/instructions/`, which wins.
 - **`swiftui-expert-skill`**: SwiftUI state and `@Observable` data flow, view
   composition, performance, and migration onto the iOS 26 and 27 APIs, including Liquid
   Glass, toolbars, Document and WebKit integration. From `AvdLee/SwiftUI-Agent-Skill`.
-  10 KB entry point with 32 on-demand files under `references/`, so it is cheap to load.
+  12 KB entry point with 33 on-demand files under `references/`, so it is cheap to load.
 
 ```bash
 python3 scripts/vendor_skills.py --check

@@ -7,11 +7,11 @@ behaviour, add a rule under `.github/instructions/`, which takes precedence.
 | Field | Value |
 |---|---|
 | Upstream | https://github.com/AvdLee/SwiftUI-Agent-Skill |
-| Commit | `00a94e15f30397a4c79b6dee78327f87f828d75e` |
+| Commit | `62bd760f005093d1e2e4de5db156e456a5f96400` |
 | Source path | `skills/swiftui-expert-skill` |
 | Licence | MIT, see `LICENSE.upstream` |
-| Vendored on | 2026-09-17 |
-| Files | 34, 349 KB |
+| Vendored on | 2026-12-07 |
+| Files | 35, 389 KB |
 
 ## Refresh
 
