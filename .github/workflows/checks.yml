@@ -29,6 +29,9 @@ jobs:
       - name: Check every markdown file for em dashes and invisible characters
         run: python3 scripts/readme_check.py --text-only
 
+      - name: Check the generated agents match their sources
+        run: python3 scripts/build_agents.py --check
+
   python:
     name: Python
     runs-on: ubuntu-latest

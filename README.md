@@ -92,6 +92,12 @@ picker on Claude Sonnet 5.5, which VS Code selects from the agent file. Do not c
 Copilot Fusion, because it picks models itself and conflicts with the routing. To change a
 model, edit the `model:` line in the relevant file in `.github/agents/`.
 
+To compare other mixes of models, pick one of the `route-*` agents instead:
+`route-balanced` (GPT-6.2 Sol writes the code, GPT-6 Luna runs commands), `route-quality`,
+`route-lean` or `route-openai`. They are generated from the four agents above by
+`scripts/build_agents.py`. The table of what each one uses is in
+[docs/model-routing.md](docs/model-routing.md#model-combinations).
+
 Two things are not confirmed: the exact `model:` strings (check them with Ctrl+Space after
 `model:` in an agent file), and which VS Code settings subagent delegation needs. The full
 setup steps, a test prompt, how to verify which model ran, and troubleshooting are in
@@ -137,6 +143,7 @@ bash scripts/bootstrap.sh
 | `.github/prompts/` | The four slash commands. |
 | `.github/agents/shipwright.agent.md` | An agent that refuses to finish on unverified docs. |
 | `.github/agents/conductor.agent.md` and `planner`, `developer`, `runner` | Model routing. Start chats from `conductor`. See [docs/model-routing.md](docs/model-routing.md). |
+| `.github/agents/route-*.agent.md` and `plan-*`, `code-*`, `run-*` | Generated. Other combinations of models for the same roles. Do not edit by hand. |
 | `.github/workflows/checks.yml` | CI: the README contract, ruff, pytest. |
 | `templates/README.template.md` | The section order every README follows. |
 | `templates/spec.template.md` | Problem, success criteria, non-goals, rejected alternatives. |
@@ -144,6 +151,7 @@ bash scripts/bootstrap.sh
 | `templates/env.example` | Copy to `.env.example` when the project reads environment variables. |
 | `scripts/readme_check.py` | The checker. Standard library only. |
 | `scripts/bootstrap.sh` | Creates `.venv`, installs, prints the commands the README should show. |
+| `scripts/build_agents.py` | Generates the `route-*` combination agents and their hidden workers from `planner`, `developer` and `runner`. `--check` reports drift. Standard library only. |
 | `scripts/vendor_skills.py` | Refetches the vendored skills at their pinned commits. Standard library only. |
 | `ruff.toml` | Lint and format settings, at 100 columns to match `.editorconfig`. |
 | `docs/model-routing.md` | Why and how Opus, Sonnet and Haiku are used per task, and the VS Code setup. |
