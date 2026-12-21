@@ -72,30 +72,33 @@ until the README has been verified.
 
 ### Model routing
 
-**For work in this repo, start chats from the `conductor` agent.** It is the intended
-default entry point: it sends planning to Opus, code to Sonnet and mechanical work to
-Haiku, so you never switch the model picker by hand. Any other agent, or no agent, keeps
+**For work in this repo, start chats from the `route-anthropic` agent.** It is the
+intended default entry point: it sends planning to Opus, code to Sonnet and mechanical work
+to Haiku, so you never switch the model picker by hand. Any other agent, or no agent, keeps
 the whole chat on one model.
 
 VS Code has no setting that maps task types to models. This repo uses custom agents, one
-per model, and `conductor` hands each step to the right one as a subagent:
+per model, and `route-anthropic` hands each step to the right one as a subagent:
 
 | Agent | Model | Does |
 |---|---|---|
-| `conductor` | Claude Sonnet 5.5 | Splits the request and routes it. Edits nothing. |
-| `planner` | Claude Opus 5.5 | Planning, architecture, trade-offs, reviews. Read-only. |
-| `developer` | Claude Sonnet 5.5 | Writes and edits code, tests and docs, and runs them. |
-| `runner` | Claude Haiku 5.5 | Runs commands, reads files, reports git state. Does not edit. |
+| `route-anthropic` | Claude Sonnet 5.5 | Splits the request and routes it. Edits nothing. |
+| `plan-opus` | Claude Opus 5.5 | Planning, architecture, trade-offs, reviews. Read-only. |
+| `code-sonnet` | Claude Sonnet 5.5 | Writes and edits code, tests and docs, and runs them. |
+| `run-haiku` | Claude Haiku 5.5 | Runs commands, reads files, reports git state. Does not edit. |
 
-To use it, open Copilot Chat, pick `conductor` in the agent dropdown, and leave the model
+The last three are generated copies of the hand-written `planner`, `developer` and
+`runner`, which can also be picked directly to keep a whole chat on one model.
+
+To use it, open Copilot Chat, pick `route-anthropic` in the agent dropdown, and leave the model
 picker on Claude Sonnet 5.5, which VS Code selects from the agent file. Do not choose
 Copilot Fusion, because it picks models itself and conflicts with the routing. To change a
-model, edit the `model:` line in the relevant file in `.github/agents/`.
+model, edit `WORKERS` or `STACKS` in `scripts/build_agents.py` and rerun it.
 
-To compare other mixes of models, pick one of the `route-*` agents instead:
+To compare other mixes of models, pick another `route-*` agent:
 `route-balanced` (GPT-6.2 Sol writes the code, GPT-6 Luna runs commands), `route-quality`,
-`route-lean` or `route-openai`. They are generated from the four agents above by
-`scripts/build_agents.py`. The table of what each one uses is in
+`route-lean` or `route-openai`. All of them are generated from `planner`, `developer`
+and `runner` by `scripts/build_agents.py`. The table of what each one uses is in
 [docs/model-routing.md](docs/model-routing.md#model-combinations).
 
 Two things are not confirmed: the exact `model:` strings (check them with Ctrl+Space after
@@ -142,8 +145,8 @@ bash scripts/bootstrap.sh
 | `.github/instructions/` | Auto-applied rules scoped by glob: Python, Markdown, notebooks, shell, web UI. |
 | `.github/prompts/` | The four slash commands. |
 | `.github/agents/shipwright.agent.md` | An agent that refuses to finish on unverified docs. |
-| `.github/agents/conductor.agent.md` and `planner`, `developer`, `runner` | Model routing. Start chats from `conductor`. See [docs/model-routing.md](docs/model-routing.md). |
-| `.github/agents/route-*.agent.md` and `plan-*`, `code-*`, `run-*` | Generated. Other combinations of models for the same roles. Do not edit by hand. |
+| `.github/agents/planner.agent.md`, `developer`, `runner` | The hand-written roles that model routing is built from. See [docs/model-routing.md](docs/model-routing.md). |
+| `.github/agents/route-*.agent.md` and `plan-*`, `code-*`, `run-*` | Generated model routing. Start chats from `route-anthropic`. Do not edit by hand. |
 | `.github/workflows/checks.yml` | CI: the README contract, ruff, pytest. |
 | `templates/README.template.md` | The section order every README follows. |
 | `templates/spec.template.md` | Problem, success criteria, non-goals, rejected alternatives. |

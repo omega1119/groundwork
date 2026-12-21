@@ -3,7 +3,7 @@
 
 The hand-written `planner`, `developer` and `runner` agents are the source of truth for
 how each role behaves. This script copies each role's instructions onto other models
-(`plan-astra`, `code-sol`, `run-luna` and so on) and writes one `route-*` conductor per
+(`plan-astra`, `code-sol`, `run-luna` and so on) and writes one `route-*` routing agent per
 model combination, so the combinations can be picked from the agent dropdown in VS Code.
 
 Usage:
@@ -28,7 +28,7 @@ MARKER = (
     "then rerun it. -->"
 )
 
-# Display names, used in the routing tables the conductors read.
+# Display names, used in the routing tables the route-* agents read.
 OPUS = "Claude Opus 5.5 (copilot)"
 SONNET = "Claude Sonnet 5.5 (copilot)"
 HAIKU = "Claude Haiku 5.5 (copilot)"
@@ -60,10 +60,22 @@ ESCALATE_WORK = (
     "agent came back stuck on"
 )
 
-# name: conductor model list, one-line summary, and [(work, worker)] rows. The first
+# name: routing agent's model list, one-line summary, and [(work, worker)] rows. The first
 # plan-, code- and run- worker in the rows is that role's default; a second code- worker
 # is the escalation target.
 STACKS: dict[str, dict] = {
+    "route-anthropic": {
+        "model": [SONNET],
+        "summary": (
+            "Claude only, and the default entry point. Opus plans, Sonnet routes and "
+            "writes the code, Haiku runs commands."
+        ),
+        "routes": [
+            (PLAN_WORK, "plan-opus"),
+            (CODE_WORK, "code-sonnet"),
+            (RUN_WORK, "run-haiku"),
+        ],
+    },
     "route-balanced": {
         "model": [SONNET],
         "summary": (
@@ -104,7 +116,7 @@ STACKS: dict[str, dict] = {
     "route-openai": {
         "model": [SOL],
         "summary": (
-            "OpenAI only, for comparing against the all-Claude `conductor`. GPT-6.3 Astra "
+            "OpenAI only, for comparing against `route-anthropic`. GPT-6.3 Astra "
             "plans, GPT-6.2 Sol routes and writes the code, GPT-6 Luna runs commands."
         ),
         "routes": [
@@ -168,7 +180,7 @@ def build_worker(name: str, source: str, models: list[str]) -> str:
     )
 
 
-def build_conductor(name: str, stack: dict) -> str:
+def build_router(name: str, stack: dict) -> str:
     routes = stack["routes"]
     workers = [worker for _, worker in routes]
     for worker in workers:
@@ -252,7 +264,7 @@ def expected_files() -> dict[Path, str]:
     for name, (source, models) in WORKERS.items():
         files[AGENTS_DIR / f"{name}.agent.md"] = build_worker(name, source, models)
     for name, stack in STACKS.items():
-        files[AGENTS_DIR / f"{name}.agent.md"] = build_conductor(name, stack)
+        files[AGENTS_DIR / f"{name}.agent.md"] = build_router(name, stack)
     return files
 
 
