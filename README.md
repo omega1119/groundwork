@@ -67,13 +67,11 @@ Four slash commands, defined in `.github/prompts/`:
 | `/write-spec` | Turns a vague idea into `docs/spec.md` before any code exists. |
 | `/new-infra` | Scaffolds `infra/` in Bicep or Terraform, records which and why, gates on build, lint and what-if. |
 
-`.github/agents/` holds 18 agent files in three groups:
+`.github/agents/` holds 17 agent files in three groups:
 
-- **Hand-written, 4.** `planner` (read-only planning and review), `developer` (writes and
-  runs code), `runner` (runs commands and reads files, does not edit) and `shipwright`
-  (builds a project and will not report it done until the README has been verified). All
-  four can be picked from the agent dropdown. The first three are the source of truth for
-  how each role behaves.
+- **Hand-written, 3.** `planner` (read-only planning and review), `developer` (writes and
+  runs code) and `runner` (runs commands and reads files, does not edit). All three can be
+  picked from the agent dropdown. They are the source of truth for how each role behaves.
 - **Routing agents, 5.** `route-anthropic`, `route-balanced`, `route-quality`, `route-lean`
   and `route-openai`. Each one splits a request and hands every step to a worker, and
   edits nothing itself. They are generated and show in the dropdown.
@@ -177,7 +175,6 @@ bash scripts/bootstrap.sh
 | `.github/skills/vendored.json` | Pins each vendored skill to an upstream commit. Never hand-edit a vendored directory. |
 | `.github/instructions/` | Auto-applied rules scoped by glob: Python, Markdown, notebooks, shell, web UI. |
 | `.github/prompts/` | The four slash commands. |
-| `.github/agents/shipwright.agent.md` | Hand-written. An agent that refuses to finish on unverified docs. |
 | `.github/agents/planner.agent.md`, `developer`, `runner` | Hand-written. The three roles that model routing is built from. Edit these to change how a role behaves. See [docs/model-routing.md](docs/model-routing.md). |
 | `.github/agents/route-*.agent.md` | Generated. The 5 routing agents, one per model mix. Start chats from `route-anthropic`. Do not edit by hand. |
 | `.github/agents/plan-*`, `code-*`, `run-*` | Generated. The 9 hidden workers, each a copy of a role on a specific model. Do not edit by hand. |

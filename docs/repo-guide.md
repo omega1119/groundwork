@@ -176,17 +176,8 @@ python3 scripts/vendor_skills.py            # refetch
 
 ### `agents/`: alternative personalities
 
-[.github/agents/shipwright.agent.md](../.github/agents/shipwright.agent.md) defines an
-agent you select from the chat dropdown. Its frontmatter declares both a description and
-the exact tool set it is allowed to use:
-
-```yaml
-tools: ['edit', 'search', 'runCommands', 'runTasks', 'problems', 'changes', 'todos', 'fetch']
-```
-
-Shipwright builds a project end to end and refuses to report it as done until the README
-has been verified by running every command in it. Use it when you want the discipline
-enforced by the agent rather than remembered by you.
+[.github/agents/](../.github/agents/) holds agents you select from the chat dropdown. Each
+one's frontmatter declares a description and the exact tool set it is allowed to use.
 
 Three hand-written agents define the roles used for model routing: `planner`,
 `developer` and `runner`. `scripts/build_agents.py` copies them onto other models and
