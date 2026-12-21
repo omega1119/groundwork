@@ -160,7 +160,7 @@ Two skills come from other people's repositories, pinned to a commit in
 | Skill | Upstream | Notes |
 |---|---|---|
 | `design-taste-frontend` | `Leonxlnx/taste-skill` | Landing pages and redesigns that do not look templated. Roughly 87 KB, so it costs real context when it loads. |
-| `swiftui-expert-skill` | `AvdLee/SwiftUI-Agent-Skill` | Covers the iOS 26 and 27 APIs. 10 KB entry point with 32 on-demand files under `references/`, so it is cheap. |
+| `swiftui-expert-skill` | `AvdLee/SwiftUI-Agent-Skill` | Covers the iOS 26 and 27 APIs. 12 KB entry point with 33 on-demand files under `references/`, so it is cheap. |
 
 Each directory carries a `PROVENANCE.md` saying where it came from and a `LICENSE.upstream`
 with the original copyright notice. **Both are required, not courtesy:** MIT, BSD and
@@ -174,24 +174,20 @@ python3 scripts/vendor_skills.py --check    # are the files still at the pinned 
 python3 scripts/vendor_skills.py            # refetch
 ```
 
-### `agents/`: alternative personalities
+### `agents/`: generated model routing
 
-[.github/agents/shipwright.agent.md](../.github/agents/shipwright.agent.md) defines an
-agent you select from the chat dropdown. Its frontmatter declares both a description and
-the exact tool set it is allowed to use:
+[.github/agents/](../.github/agents/) holds 14 generated agents. The 5 `route-*` agents are
+the only ones you select from the chat dropdown. The other 9 are workers (`plan-*`,
+`code-*`, `run-*`), hidden with `user-invocable: false`, which a `route-*` agent calls as
+subagents. Each one's frontmatter declares a description and the exact tool set it is
+allowed to use. Do not edit them by hand.
 
-```yaml
-tools: ['edit', 'search', 'runCommands', 'runTasks', 'problems', 'changes', 'todos', 'fetch']
-```
-
-Shipwright builds a project end to end and refuses to report it as done until the README
-has been verified by running every command in it. Use it when you want the discipline
-enforced by the agent rather than remembered by you.
-
-Four more agents implement model routing: `conductor`, `planner`, `developer` and
-`runner`. Each has a `model:` line in its frontmatter, and `conductor` hands each step of a
-request to the one whose model fits (Opus for planning, Sonnet for code, Haiku for
-mechanical work) as a subagent. **For work in this repo, `conductor` is the intended
+Three role files in [scripts/roles/](../scripts/roles/) define how the roles used for model
+routing behave: `planner.md`, `developer.md` and `runner.md`. They are plain files, not
+agents. `scripts/build_agents.py` copies each onto the models it is configured for and
+writes one `route-*` agent per combination, which hands each step of a request to the
+right worker as a subagent. `route-anthropic` uses Opus for planning, Sonnet for code and
+Haiku for mechanical work. **For work in this repo, `route-anthropic` is the intended
 default entry point.** Picking it is the only way the routing happens without switching
 the model picker by hand. Setup, a test prompt and what is still unconfirmed are in
 [model-routing.md](model-routing.md).
@@ -201,7 +197,7 @@ the model picker by hand. Setup, a test prompt and what is still unconfirmed are
 [.github/workflows/checks.yml](../.github/workflows/checks.yml) runs on push to `main`, on
 pull requests, and on manual dispatch. Two jobs: **README contract**, which checks every
 `README.md` in the repo except the templates and then runs `--text-only` over every markdown
-file except the vendored skills, and **Python**, which runs ruff (pinned to `0.16.4`) and
+file except the vendored skills and checks the generated agents match their sources, and **Python**, which runs ruff (pinned to `0.16.4`) and
 pytest when there is anything to run.
 
 The README job counts the files it found and **fails if the count is zero**, because a
@@ -219,7 +215,7 @@ documented, does the checker pass, are new dependencies pinned.
 | [docs/decisions/](decisions/) | Numbered architecture decision records. [0001](decisions/0001-record-decisions.md) is the one that establishes the practice. [0002](decisions/0002-engineering-heuristics.md) records where the "How to build it" rules came from. |
 | [docs/review-checklist.md](review-checklist.md) | Questions to put to a diff before calling it done, in the style of a Fagan inspection: real defect types only, a reader who is not the author, and a line added whenever a defect slips through. |
 | [docs/demo-infra.md](demo-infra.md) | A walkthrough script for demonstrating the infrastructure workflow. |
-| [docs/model-routing.md](model-routing.md) | How `conductor`, `planner`, `developer` and `runner` route work to Opus, Sonnet and Haiku, why, and how to set it up in VS Code. |
+| [docs/model-routing.md](model-routing.md) | How the `route-*` agents send work to different models, why, and how to set it up in VS Code. |
 | This file | The guide you are reading. |
 
 **Why ADRs.** Choices made while building get forgotten and then re-made differently, or
@@ -265,6 +261,7 @@ behind as a file nobody will ever delete.
 | [readme_check.py](../scripts/readme_check.py) | The checker. Standard library only, so it runs before any environment exists. |
 | [bootstrap.sh](../scripts/bootstrap.sh) | Creates `.venv`, installs, and prints the commands the README should show. |
 | [vendor_skills.py](../scripts/vendor_skills.py) | Refetches the vendored skills at their pinned commits. Standard library only. Validates archive member paths so an extract cannot escape the destination. |
+| [build_agents.py](../scripts/build_agents.py) | Generates every file in `.github/agents/` from the role files in [scripts/roles/](../scripts/roles/). `--check` fails on a stale, missing or orphaned agent. Standard library only. |
 
 ### What the checker actually checks
 
@@ -364,6 +361,7 @@ python3 scripts/readme_check.py               # the README contract
 python3 scripts/readme_check.py --text-only   # em dashes, hidden characters, all .md
 bash -n scripts/bootstrap.sh                  # syntax check the shell script
 python3 scripts/vendor_skills.py --check      # vendored skills match their pinned commits
+python3 scripts/build_agents.py --check       # generated agents match scripts/roles/
 ```
 
 Lint and format with the version CI pins, so a new ruff release cannot turn someone else's
