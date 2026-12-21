@@ -67,18 +67,32 @@ Four slash commands, defined in `.github/prompts/`:
 | `/write-spec` | Turns a vague idea into `docs/spec.md` before any code exists. |
 | `/new-infra` | Scaffolds `infra/` in Bicep or Terraform, records which and why, gates on build, lint and what-if. |
 
-There is also a `shipwright` agent in `.github/agents/` that will not report a task as done
-until the README has been verified.
+`.github/agents/` holds 18 agent files in three groups:
+
+- **Hand-written, 4.** `planner` (read-only planning and review), `developer` (writes and
+  runs code), `runner` (runs commands and reads files, does not edit) and `shipwright`
+  (builds a project and will not report it done until the README has been verified). All
+  four can be picked from the agent dropdown. The first three are the source of truth for
+  how each role behaves.
+- **Routing agents, 5.** `route-anthropic`, `route-balanced`, `route-quality`, `route-lean`
+  and `route-openai`. Each one splits a request and hands every step to a worker, and
+  edits nothing itself. They are generated and show in the dropdown.
+- **Workers, 9.** `plan-opus`, `plan-astra`, `plan-sol`, `code-sonnet`, `code-sol`,
+  `code-opus`, `run-haiku`, `run-luna` and `run-mai-flash`. Each is a copy of `planner`,
+  `developer` or `runner` set to a different model. They are generated and hidden from the
+  dropdown (`user-invocable: false`), so only a `route-*` agent can call them.
 
 ### Model routing
 
 **For work in this repo, start chats from the `route-anthropic` agent.** It is the
 intended default entry point: it sends planning to Opus, code to Sonnet and mechanical work
-to Haiku, so you never switch the model picker by hand. Any other agent, or no agent, keeps
-the whole chat on one model.
+to Haiku, so you never switch the model picker by hand. Without a `route-*` agent the whole
+chat runs on one model. To keep a whole chat on one model on purpose, pick `planner`,
+`developer` or `runner` directly.
 
 VS Code has no setting that maps task types to models. This repo uses custom agents, one
-per model, and `route-anthropic` hands each step to the right one as a subagent:
+per role and model, and each `route-*` agent hands every step to the right one as a
+subagent. The default combination:
 
 | Agent | Model | Does |
 |---|---|---|
@@ -87,19 +101,38 @@ per model, and `route-anthropic` hands each step to the right one as a subagent:
 | `code-sonnet` | Claude Sonnet 5.5 | Writes and edits code, tests and docs, and runs them. |
 | `run-haiku` | Claude Haiku 5.5 | Runs commands, reads files, reports git state. Does not edit. |
 
-The last three are generated copies of the hand-written `planner`, `developer` and
-`runner`, which can also be picked directly to keep a whole chat on one model.
-
-To use it, open Copilot Chat, pick `route-anthropic` in the agent dropdown, and leave the model
-picker on Claude Sonnet 5.5, which VS Code selects from the agent file. Do not choose
-Copilot Fusion, because it picks models itself and conflicts with the routing. To change a
-model, edit `WORKERS` or `STACKS` in `scripts/build_agents.py` and rerun it.
-
 To compare other mixes of models, pick another `route-*` agent:
-`route-balanced` (GPT-6.2 Sol writes the code, GPT-6 Luna runs commands), `route-quality`,
-`route-lean` or `route-openai`. All of them are generated from `planner`, `developer`
-and `runner` by `scripts/build_agents.py`. The table of what each one uses is in
+
+| Agent | Routes with | Plans | Writes code | Runs commands |
+|---|---|---|---|---|
+| `route-anthropic` | Claude Sonnet 5.5 | Claude Opus 5.5 | Claude Sonnet 5.5 | Claude Haiku 5.5 |
+| `route-balanced` | Claude Sonnet 5.5 | Claude Opus 5.5 | GPT-6.2 Sol, then Claude Sonnet 5.5 | GPT-6 Luna |
+| `route-quality` | Claude Opus 5.5 | GPT-6.3 Astra | Claude Opus 5.5 | Claude Haiku 5.5 |
+| `route-lean` | Gemini Helium | GPT-6.2 Sol | GPT-6.2 Sol | MAI Code 2 Flash |
+| `route-openai` | GPT-6.2 Sol | GPT-6.3 Astra | GPT-6.2 Sol | GPT-6 Luna |
+
+In `route-balanced`, Sol takes code first and Sonnet takes front end work, refactors across
+many files, and any step Sol comes back stuck on. A step is escalated once at most. The
+reasoning behind each mix is in
 [docs/model-routing.md](docs/model-routing.md#model-combinations).
+
+To use it, open Copilot Chat, pick `route-anthropic` in the agent dropdown, and leave the
+model picker on Claude Sonnet 5.5, which VS Code selects from the agent file. Do not choose
+Copilot Fusion, because it picks models itself and conflicts with the routing.
+
+Do not edit the generated files by hand, because a rebuild overwrites them. To change how a
+role behaves, edit `planner`, `developer` or `runner`. To swap a model or add a
+combination, edit `WORKERS` or `STACKS` in `scripts/build_agents.py`. Then rebuild, and
+check that nothing is stale (CI runs the same check):
+
+```bash
+python3 scripts/build_agents.py
+python3 scripts/build_agents.py --check
+```
+
+The check prints `ok, 14 generated agents match their sources` when the 5 routing agents
+and 9 workers are current. Otherwise it lists each file as `missing`, `stale` or
+`orphaned`.
 
 Two things are not confirmed: the exact `model:` strings (check them with Ctrl+Space after
 `model:` in an agent file), and which VS Code settings subagent delegation needs. The full
@@ -144,9 +177,10 @@ bash scripts/bootstrap.sh
 | `.github/skills/vendored.json` | Pins each vendored skill to an upstream commit. Never hand-edit a vendored directory. |
 | `.github/instructions/` | Auto-applied rules scoped by glob: Python, Markdown, notebooks, shell, web UI. |
 | `.github/prompts/` | The four slash commands. |
-| `.github/agents/shipwright.agent.md` | An agent that refuses to finish on unverified docs. |
-| `.github/agents/planner.agent.md`, `developer`, `runner` | The hand-written roles that model routing is built from. See [docs/model-routing.md](docs/model-routing.md). |
-| `.github/agents/route-*.agent.md` and `plan-*`, `code-*`, `run-*` | Generated model routing. Start chats from `route-anthropic`. Do not edit by hand. |
+| `.github/agents/shipwright.agent.md` | Hand-written. An agent that refuses to finish on unverified docs. |
+| `.github/agents/planner.agent.md`, `developer`, `runner` | Hand-written. The three roles that model routing is built from. Edit these to change how a role behaves. See [docs/model-routing.md](docs/model-routing.md). |
+| `.github/agents/route-*.agent.md` | Generated. The 5 routing agents, one per model mix. Start chats from `route-anthropic`. Do not edit by hand. |
+| `.github/agents/plan-*`, `code-*`, `run-*` | Generated. The 9 hidden workers, each a copy of a role on a specific model. Do not edit by hand. |
 | `.github/workflows/checks.yml` | CI: the README contract, ruff, pytest. |
 | `templates/README.template.md` | The section order every README follows. |
 | `templates/spec.template.md` | Problem, success criteria, non-goals, rejected alternatives. |
@@ -154,7 +188,7 @@ bash scripts/bootstrap.sh
 | `templates/env.example` | Copy to `.env.example` when the project reads environment variables. |
 | `scripts/readme_check.py` | The checker. Standard library only. |
 | `scripts/bootstrap.sh` | Creates `.venv`, installs, prints the commands the README should show. |
-| `scripts/build_agents.py` | Generates the `route-*` combination agents and their hidden workers from `planner`, `developer` and `runner`. `--check` reports drift. Standard library only. |
+| `scripts/build_agents.py` | Generates the 5 `route-*` agents and 9 hidden workers from `planner`, `developer` and `runner`. `STACKS` and `WORKERS` in it set the models. `--check` reports drift. Standard library only. |
 | `scripts/vendor_skills.py` | Refetches the vendored skills at their pinned commits. Standard library only. |
 | `ruff.toml` | Lint and format settings, at 100 columns to match `.editorconfig`. |
 | `docs/model-routing.md` | Why and how Opus, Sonnet and Haiku are used per task, and the VS Code setup. |
@@ -177,6 +211,7 @@ python3 scripts/readme_check.py               # this README passes its own check
 python3 scripts/readme_check.py --text-only   # em dashes, hidden characters, all .md
 bash -n scripts/bootstrap.sh                  # syntax check the shell script
 python3 scripts/vendor_skills.py --check      # vendored skills match their pinned commits
+python3 scripts/build_agents.py --check       # generated agents match their sources
 ```
 
 Two skills come from other repositories, pinned by commit in
