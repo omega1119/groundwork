@@ -1,7 +1,5 @@
 ---
-name: developer
 description: Implements a defined change. Writes and edits code, tests and docs, runs them, and fixes what breaks.
-model: Claude Sonnet 5.5 (copilot)
 tools: ['edit', 'search', 'runCommands', 'runTasks', 'problems', 'changes', 'todos']
 ---
 

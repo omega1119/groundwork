@@ -1,7 +1,5 @@
 ---
-name: planner
 description: Planning, architecture, trade-off analysis and review. Reads the repo and produces a plan or advice. Does not edit files.
-model: Claude Opus 5.5 (copilot)
 tools: ['search', 'fetch', 'problems', 'changes', 'todos']
 ---
 

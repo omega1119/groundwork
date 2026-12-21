@@ -71,7 +71,8 @@ Rules for the code itself. Where they come from, and what was left out on purpos
 | `.github/skills/` | Loadable procedures: bootstrapping a project, writing the README, writing a spec. Third-party skills are vendored here, pinned by `vendored.json`. |
 | `.github/instructions/` | Auto-applied rules, scoped by `applyTo` glob. |
 | `.github/prompts/` | Slash commands: `/new-project`, `/update-readme`, `/write-spec`, `/new-infra`. |
-| `.github/agents/` | Custom agent definitions. |
+| `.github/agents/` | Generated agents: the `route-*` entry points and the hidden workers they call. Do not edit by hand. |
+| `scripts/roles/` | The role instructions (`planner`, `developer`, `runner`) the agents are generated from. |
 | `docs/spec.md` | What is being built and why. Written before the code. |
 | `docs/decisions/` | Short ADRs for choices a future reader would otherwise reverse by accident. |
 | `docs/review-checklist.md` | Questions to put to a diff before calling it done, one per defect that has actually happened. |

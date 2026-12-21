@@ -1,7 +1,5 @@
 ---
-name: runner
 description: Mechanical tasks. Runs scripts and commands, lists and reads files, greps, checks versions and git state, and reports the output verbatim.
-model: Claude Haiku 5.5 (copilot)
 tools: ['search', 'runCommands', 'runTasks', 'problems', 'changes']
 ---
 

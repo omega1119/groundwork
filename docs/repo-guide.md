@@ -174,15 +174,19 @@ python3 scripts/vendor_skills.py --check    # are the files still at the pinned 
 python3 scripts/vendor_skills.py            # refetch
 ```
 
-### `agents/`: alternative personalities
+### `agents/`: generated model routing
 
-[.github/agents/](../.github/agents/) holds agents you select from the chat dropdown. Each
-one's frontmatter declares a description and the exact tool set it is allowed to use.
+[.github/agents/](../.github/agents/) holds 14 generated agents. The 5 `route-*` agents are
+the only ones you select from the chat dropdown. The other 9 are workers (`plan-*`,
+`code-*`, `run-*`), hidden with `user-invocable: false`, which a `route-*` agent calls as
+subagents. Each one's frontmatter declares a description and the exact tool set it is
+allowed to use. Do not edit them by hand.
 
-Three hand-written agents define the roles used for model routing: `planner`,
-`developer` and `runner`. `scripts/build_agents.py` copies them onto other models and
+Three role files in [scripts/roles/](../scripts/roles/) define how the roles used for model
+routing behave: `planner.md`, `developer.md` and `runner.md`. They are plain files, not
+agents. `scripts/build_agents.py` copies each onto the models it is configured for and
 writes one `route-*` agent per combination, which hands each step of a request to the
-right role as a subagent. `route-anthropic` uses Opus for planning, Sonnet for code and
+right worker as a subagent. `route-anthropic` uses Opus for planning, Sonnet for code and
 Haiku for mechanical work. **For work in this repo, `route-anthropic` is the intended
 default entry point.** Picking it is the only way the routing happens without switching
 the model picker by hand. Setup, a test prompt and what is still unconfirmed are in
@@ -257,6 +261,7 @@ behind as a file nobody will ever delete.
 | [readme_check.py](../scripts/readme_check.py) | The checker. Standard library only, so it runs before any environment exists. |
 | [bootstrap.sh](../scripts/bootstrap.sh) | Creates `.venv`, installs, and prints the commands the README should show. |
 | [vendor_skills.py](../scripts/vendor_skills.py) | Refetches the vendored skills at their pinned commits. Standard library only. Validates archive member paths so an extract cannot escape the destination. |
+| [build_agents.py](../scripts/build_agents.py) | Generates every file in `.github/agents/` from the role files in [scripts/roles/](../scripts/roles/). `--check` fails on a stale, missing or orphaned agent. Standard library only. |
 
 ### What the checker actually checks
 
@@ -356,6 +361,7 @@ python3 scripts/readme_check.py               # the README contract
 python3 scripts/readme_check.py --text-only   # em dashes, hidden characters, all .md
 bash -n scripts/bootstrap.sh                  # syntax check the shell script
 python3 scripts/vendor_skills.py --check      # vendored skills match their pinned commits
+python3 scripts/build_agents.py --check       # generated agents match scripts/roles/
 ```
 
 Lint and format with the version CI pins, so a new ruff release cannot turn someone else's
