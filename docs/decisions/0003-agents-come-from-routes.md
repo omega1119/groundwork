@@ -9,7 +9,7 @@
 the generated ones. Each was a copy of a worker: `planner` was `plan-opus`, `developer` was
 `code-sonnet` and `runner` was `run-haiku`, with the same model line and tools. The dropdown
 therefore listed the same agent twice, and a reader could not tell which copy to pick or
-which to edit. `shipwright` had already been removed earlier for a related reason.
+which to edit.
 
 ## Decision
 

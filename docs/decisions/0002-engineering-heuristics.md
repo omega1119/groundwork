@@ -6,10 +6,10 @@
 ## Context
 
 The always-loaded instructions said a lot about documentation and almost nothing about the
-code itself. The only rule against over-building sat in the `shipwright` agent, which most
-sessions never load. Agents left to their own defaults add options nobody asked for,
-abstract after one repetition, wrap failures in `try` blocks that return `None`, and
-rename or restructure things they were not asked to touch.
+code itself. The only rule against over-building lived in an agent file that most sessions
+never load. Agents left to their own defaults add options nobody asked for, abstract after
+one repetition, wrap failures in `try` blocks that return `None`, and rename or restructure
+things they were not asked to touch.
 
 A list of "global coding standards" circulating on social media in 2026 (YAGNI, DRY, fail
 fast, simple first, delete aggressively, semantic naming) prompted a look at older sources.
