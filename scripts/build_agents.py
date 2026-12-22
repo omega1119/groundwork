@@ -69,8 +69,7 @@ STACKS: dict[str, dict] = {
     "route-anthropic": {
         "model": [SONNET],
         "summary": (
-            "All-Claude route. Opus plans, Sonnet routes and writes code, and Haiku "
-            "runs commands."
+            "All-Claude route. Opus plans, Sonnet routes and writes code, and Haiku runs commands."
         ),
         "routes": [
             (PLAN_WORK, "plan-opus"),
