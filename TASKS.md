@@ -18,8 +18,8 @@ it was deferred. A deferred task with no reason gets silently dropped.
   Ctrl+Space list in an `.agent.md` file, then rebuild. They were written from model
   names, and a wrong one silently falls back.
 - [ ] Run the test prompt in `docs/model-routing.md` once on each `route-*` agent and
-  compare the credit usage per subagent against `route-anthropic`. Keep the cheapest one that
-  does the work as well, and make it the default entry point.
+  compare the credit usage per subagent with `route-balanced`, the current default.
+  Revisit the default if another route does the work as well at lower cost.
 
 ## Deferred
 

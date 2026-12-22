@@ -186,11 +186,10 @@ Three role files in [scripts/roles/](../scripts/roles/) define how the roles use
 routing behave: `planner.md`, `developer.md` and `runner.md`. They are plain files, not
 agents. `scripts/build_agents.py` copies each onto the models it is configured for and
 writes one `route-*` agent per combination, which hands each step of a request to the
-right worker as a subagent. `route-anthropic` uses Opus for planning, Sonnet for code and
-Haiku for mechanical work. **For work in this repo, `route-anthropic` is the intended
-default entry point.** Picking it is the only way the routing happens without switching
-the model picker by hand. Setup, a test prompt and what is still unconfirmed are in
-[model-routing.md](model-routing.md).
+right worker as a subagent. **For work in this repo, choose `route-balanced` by default.**
+Sonnet routes, Opus plans, Sol writes code with Sonnet for selected tasks, and Luna runs
+commands. `route-anthropic` is still available for an all-Claude setup. Setup, a test
+prompt and what is still unconfirmed are in [model-routing.md](model-routing.md).
 
 ### `workflows/checks.yml` and the PR template
 

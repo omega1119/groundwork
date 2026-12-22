@@ -52,7 +52,7 @@ In VS Code:
    [.vscode/settings.json](.vscode/settings.json) enables prompt files with
    `"chat.promptFiles": true`.
 3. Open Copilot Chat and choose a `route-*` agent from the agent picker. Use
-   `route-anthropic` by default.
+   `route-balanced` by default.
 4. Type a slash command in the chat input. For example:
 
    ```text
@@ -82,7 +82,7 @@ They are defined in `.github/prompts/`:
 
 ### Model routing
 
-In Copilot Chat, pick `route-anthropic` in the agent dropdown for work in this repo.
+In Copilot Chat, pick `route-balanced` in the agent dropdown for work in this repo.
 It is the default entry point. The five `route-*` agents split requests into steps and
 delegate them to workers instead of editing files or running commands themselves.
 
@@ -101,8 +101,8 @@ The generated files configure these primary models and routing choices:
 
 | Agent | Routes with | Plans | Writes code | Runs commands |
 |---|---|---|---|---|
-| `route-anthropic` | Claude Sonnet 5.5 | Claude Opus 5.5 | Claude Sonnet 5.5 | Claude Haiku 5.5 |
 | `route-balanced` | Claude Sonnet 5.5 | Claude Opus 5.5 | GPT-6.2 Sol by default, Claude Sonnet 5.5 for selected tasks | GPT-6 Luna |
+| `route-anthropic` | Claude Sonnet 5.5 | Claude Opus 5.5 | Claude Sonnet 5.5 | Claude Haiku 5.5 |
 | `route-lean` | Gemini Helium, with GPT-6.2 Sol as fallback | GPT-6.2 Sol | GPT-6.2 Sol | MAI Code 2 Flash |
 | `route-openai` | GPT-6.2 Sol | GPT-6.3 Astra | GPT-6.2 Sol | GPT-6 Luna |
 | `route-quality` | Claude Opus 5.5 | GPT-6.3 Astra | Claude Opus 5.5 | Claude Haiku 5.5 |
@@ -170,7 +170,7 @@ bash scripts/bootstrap.sh
 | `.github/skills/vendored.json` | Records the source, pinned commit and included files for each vendored skill. |
 | `.github/instructions/` | Auto-applied rules scoped by glob: Python, Markdown, notebooks, shell, web UI. |
 | `.github/prompts/` | The four slash commands. |
-| `.github/agents/route-*.agent.md` | Generated. The 5 routing agents, one per model mix, and the only agents in the dropdown. Start chats from `route-anthropic`. Do not edit by hand. |
+| `.github/agents/route-*.agent.md` | Generated. The 5 routing agents, one per model mix, and the only agents in the dropdown. Start chats from `route-balanced`. Do not edit by hand. |
 | `.github/agents/{plan,code,run}-*.agent.md` | Generated. The 9 hidden workers with role instructions and model preferences. Do not edit by hand. |
 | `.github/workflows/checks.yml` | CI: README contract, Markdown text, generated-agent drift, Ruff lint and format, and pytest if `tests/` exists. |
 | `.vscode/settings.json` | Workspace settings, including prompt files and Copilot subagent credit usage. |

@@ -69,8 +69,8 @@ STACKS: dict[str, dict] = {
     "route-anthropic": {
         "model": [SONNET],
         "summary": (
-            "Claude only, and the default entry point. Opus plans, Sonnet routes and "
-            "writes the code, Haiku runs commands."
+            "All-Claude route. Opus plans, Sonnet routes and writes code, and Haiku "
+            "runs commands."
         ),
         "routes": [
             (PLAN_WORK, "plan-opus"),
@@ -81,8 +81,9 @@ STACKS: dict[str, dict] = {
     "route-balanced": {
         "model": [SONNET],
         "summary": (
-            "Best value. Opus plans, GPT-6.2 Sol writes the code with Sonnet for front "
-            "end and messy refactors, GPT-6 Luna runs commands."
+            "Default entry point. Sonnet routes, Opus plans, GPT-6.2 Sol writes code "
+            "with Sonnet for front end work and large refactors, and GPT-6 Luna runs "
+            "commands."
         ),
         "routes": [
             (PLAN_WORK, "plan-opus"),

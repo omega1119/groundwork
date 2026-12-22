@@ -1,28 +1,28 @@
 # Model routing
 
-How this repo sends planning to Opus, code to Sonnet and mechanical work to Haiku without
-anyone switching the model picker by hand, why that is worth doing, and how to set it up in
-VS Code.
+How this repo sends planning, code and mechanical work to different models without
+switching the model picker by hand, and how to set it up in VS Code.
 
-**For work in this repo, start every chat from the `route-anthropic` agent.** It is the
-intended default entry point. Without it the whole chat runs on one model, and the routing described
-here does not happen.
+**For work in this repo, choose `route-balanced` in Copilot Chat by default.** Choose
+`route-anthropic` for the all-Claude alternative. If you do not pick a `route-*` agent,
+the routing defined in this repo does not apply.
 
 Last checked against the VS Code documentation on 5 December 2026. The "What is verified
 and what is not" section says which claims were confirmed and which were not.
 
 ## What you want, and why the picker does not do it
 
-You use VS Code with GitHub Copilot and can pick from many models. The split you want is:
+You use VS Code with GitHub Copilot and can pick from many models. `route-balanced`
+delegates these kinds of work:
 
 | Kind of work | Model |
 |---|---|
-| Planning, architecture, trade-offs, reviews, advice | Latest Opus |
-| Writing and changing code, tests and docs | Latest Sonnet |
-| Mechanical work: running a script, reading the file system, git state | Latest Haiku |
+| Planning, architecture, trade-offs, reviews, advice | Claude Opus 5.5 |
+| Writing and changing code, tests and docs | GPT-6.2 Sol, with Claude Sonnet 5.5 for selected tasks |
+| Mechanical work: running a script, reading the file system, git state | GPT-6 Luna |
 
 The model picker holds one model for the whole chat. It has no setting that says "use Opus
-for planning and Haiku for running scripts". Auto and Copilot Fusion do choose models for
+for planning and Luna for running scripts". Auto and Copilot Fusion do choose models for
 you, but by their own rules, not by the task types above.
 
 What VS Code does offer is a `model:` line in a custom agent file, and the ability for one
@@ -31,31 +31,29 @@ role and model, and a routing agent that hands each step to the right one.
 
 ## The default agents
 
-All of them are in [.github/agents/](../.github/agents/) and all are generated. Only
-`route-anthropic` shows in the dropdown. The three workers are the `planner`, `developer`
-and `runner` roles from [scripts/roles/](../scripts/roles/) on Opus, Sonnet and Haiku, and
-are hidden with `user-invocable: false`, so a routing agent calls them and you do not.
+All of them are in [.github/agents/](../.github/agents/) and all are generated. The dropdown
+shows the five `route-*` agents. `route-balanced` delegates to four workers built from
+the `planner`, `developer` and `runner` roles in [scripts/roles/](../scripts/roles/).
+Workers are hidden from the dropdown with `user-invocable: false`.
 
 | Agent | Model line | Tools | Job |
 |---|---|---|---|
-| `route-anthropic` | `Claude Sonnet 5.5 (copilot)` | `agent`, `todos`. Names `plan-opus`, `code-sonnet`, `run-haiku` in `agents:`. | Splits your request into steps, hands each to the right agent, reports back. Edits nothing and runs nothing itself. |
+| `route-balanced` | `Claude Sonnet 5.5 (copilot)` | `agent`, `todos`. Names `plan-opus`, `code-sol`, `code-sonnet`, `run-luna` in `agents:`. | Splits your request into steps, delegates them and reports back. Edits nothing and runs nothing itself. |
 | `plan-opus` | `Claude Opus 5.5 (copilot)` | `search`, `fetch`, `problems`, `changes`, `todos`. No edit. | Planning, architecture, trade-offs, reviews. Returns a plan or advice, not code. |
-| `code-sonnet` | `Claude Sonnet 5.5 (copilot)` | `edit`, `search`, `runCommands`, `runTasks`, `problems`, `changes`, `todos` | Writes and edits code, tests and docs, then runs them. |
-| `run-haiku` | `Claude Haiku 5.5 (copilot)` | `search`, `runCommands`, `runTasks`, `problems`, `changes`. No edit. | Runs commands, lists, reads and greps files, reports git state, returns the output verbatim. |
+| `code-sol` | `GPT-6.2 Sol (copilot)`, then `Claude Sonnet 5.5 (copilot)` | `edit`, `search`, `runCommands`, `runTasks`, `problems`, `changes`, `todos` | Handles routine code, test and documentation changes. |
+| `code-sonnet` | `Claude Sonnet 5.5 (copilot)` | Same as `code-sol`. | Handles front end work, large refactors and steps `code-sol` cannot finish. |
+| `run-luna` | `GPT-6 Luna (copilot)`, then `Claude Haiku 5.5 (copilot)` | `search`, `runCommands`, `runTasks`, `problems`, `changes`. No edit. | Runs commands, reads files and reports the output verbatim. |
 
-Each subagent runs in its own context, on the model named in its own file, whatever the
-picker currently shows. `route-anthropic` itself is on Sonnet, so the picker shows Sonnet for
-the whole chat and never needs to change.
+Each subagent runs in its own context and has its own model preferences. `route-balanced`
+itself is configured for Sonnet, so there is no need to change the picker between steps.
 
 ## Why it matters
 
 1. **Cost and quality.** Each model has its own cost multiplier (the VS Code docs call the
-   unit AI credits). Opus is the expensive one and is worth it for reasoning, so `plan-opus`
-   is read-only and kept to reasoning. Sonnet writes the code. Haiku does the cheap
-   mechanical steps. Routing does not make a chat cheaper by itself: subagents make their
-   own model requests, and the VS Code docs say a smaller main context does not
-   necessarily mean lower total usage. The saving comes from Haiku doing work that Sonnet
-   or Opus would otherwise do.
+   unit AI credits). `route-balanced` reserves Opus for reasoning, uses Sol for routine
+   edits and sends mechanical steps to Luna. Routing does not make a chat cheaper by
+   itself: subagents make their own model requests, and a smaller main context does not
+   necessarily mean lower total usage.
 2. **No mid-chat switching.** The model picker shows a banner saying that switching models
    in the middle of a session resets the prompt cache and may cost more. Switching by hand
    during a chat is therefore the costly way to do this. Subagents start in their own
@@ -65,7 +63,7 @@ the whole chat and never needs to change.
 
 ## Using it
 
-1. Open Copilot Chat and pick `route-anthropic` in the agent dropdown.
+1. Open Copilot Chat and pick `route-balanced` in the agent dropdown.
 2. VS Code applies the `model:` line from the agent file, so the model picker should switch
    to Claude Sonnet 5.5 by itself. Leave it alone.
 3. **Do not choose Copilot Fusion.** Fusion picks or combines models itself, which
@@ -77,18 +75,18 @@ The workers are hidden, so none of them can be picked to keep a whole chat on on
 ## Set it up in VS Code
 
 1. Use a recent VS Code with the GitHub Copilot Chat extension, signed in to an account
-   that has access to the three models.
+   with access to Claude Sonnet 5.5, Claude Opus 5.5, GPT-6.2 Sol and GPT-6 Luna.
 2. Open this repo as the workspace folder, so VS Code finds `.github/agents/`. Check that
-   `route-anthropic.agent.md`, `plan-opus.agent.md`, `code-sonnet.agent.md` and
-   `run-haiku.agent.md` are all there.
-3. Open Chat and choose `route-anthropic` from the agent dropdown. If it is missing, see
+   `route-balanced.agent.md`, `plan-opus.agent.md`, `code-sol.agent.md`,
+   `code-sonnet.agent.md` and `run-luna.agent.md` are all there.
+3. Open Chat and choose `route-balanced` from the agent dropdown. If it is missing, see
    Troubleshooting below.
 4. Confirm the model picker now shows Claude Sonnet 5.5.
 5. Run the test prompt below and check the result.
 
 ### Test prompt
 
-Paste this into a chat with `route-anthropic` (or another `route-*` agent) selected:
+Paste this into a chat with `route-balanced` selected:
 
 ```text
 Do these three steps, then output a table of step, agent, model.
@@ -102,8 +100,8 @@ Expected routing:
 | Step | Should go to | Why |
 |---|---|---|
 | 1. Plan whether to add a CHANGELOG.md | `plan-opus` | A trade-off, so reasoning. |
-| 2. List files, report git status | `run-haiku` | Mechanical. |
-| 3. Edit TASKS.md and run the check | `code-sonnet` | An edit followed by a run. |
+| 2. List files, report git status | `run-luna` | Mechanical. |
+| 3. Edit TASKS.md and run the check | `code-sol` | An edit followed by a run. |
 
 Step 3 changes `TASKS.md`. Revert it afterwards if you only ran this as a test.
 
@@ -119,14 +117,13 @@ It is off by default.
 
 ## Model combinations
 
-`route-anthropic` is the all-Claude baseline. Four more entry points route the same three roles
-to other models, so combinations can be compared on real work. Each one shows in the agent
-dropdown as `route-<name>`:
+`route-balanced` is the default. `route-anthropic` remains available as the all-Claude
+baseline. Each combination shows in the agent dropdown as `route-<name>`:
 
 | Agent | Routes with | Plans | Writes code | Runs commands |
 |---|---|---|---|---|
-| `route-anthropic` | Claude Sonnet 5.5 | Claude Opus 5.5 | Claude Sonnet 5.5 | Claude Haiku 5.5 |
 | `route-balanced` | Claude Sonnet 5.5 | Claude Opus 5.5 | GPT-6.2 Sol, then Claude Sonnet 5.5 | GPT-6 Luna |
+| `route-anthropic` | Claude Sonnet 5.5 | Claude Opus 5.5 | Claude Sonnet 5.5 | Claude Haiku 5.5 |
 | `route-quality` | Claude Opus 5.5 | GPT-6.3 Astra | Claude Opus 5.5 | Claude Haiku 5.5 |
 | `route-lean` | Gemini Helium | GPT-6.2 Sol | GPT-6.2 Sol | MAI Code 2 Flash |
 | `route-openai` | GPT-6.2 Sol | GPT-6.3 Astra | GPT-6.2 Sol | GPT-6 Luna |
@@ -237,7 +234,7 @@ reference and use subagents pages):
   which this setup does not do).
 - **Cost tier checks.** For Local, the docs say a model explicitly requested for a subagent
   is checked against the main model's cost tier. Whether `plan-opus` on Opus, started by a
-  `route-anthropic` on Sonnet, is affected has not been checked. The chat UI will show it if it
+  `route-balanced` on Sonnet, is affected has not been checked. The chat UI will show it if it
   is.
 
 ## Troubleshooting
@@ -248,7 +245,7 @@ the file for frontmatter errors. The VS Code docs list file errors and `user-inv
 false` as the usual causes.
 
 **The routing agent does the task itself instead of delegating.**
-Ask for it explicitly: "hand step 2 to run-haiku". Then check the tool activity in the chat
+Ask for it explicitly: "hand step 2 to run-luna". Then check the tool activity in the chat
 to tell actual delegation from a reply that only describes it. This is the symptom listed
 in the VS Code docs for the main agent not delegating.
 
