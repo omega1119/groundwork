@@ -1,7 +1,7 @@
 ---
 name: code-sonnet
-description: Implements a defined change. Writes and edits code, tests and docs, runs them, and fixes what breaks. Runs on Claude Sonnet 5.5. Used by route-* agents.
-model: Claude Sonnet 5.5 (copilot)
+description: Implements a defined change. Writes and edits code, tests and docs, runs them, and fixes what breaks. Runs on Claude Sonnet 5.6. Used by route-* agents.
+model: Claude Sonnet 5.6 (copilot)
 tools: ['edit', 'search', 'runCommands', 'runTasks', 'problems', 'changes', 'todos']
 user-invocable: false
 ---

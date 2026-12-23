@@ -1,7 +1,7 @@
 ---
 name: route-anthropic
 description: All-Claude route. Opus plans, Sonnet routes and writes code, and Haiku runs commands.
-model: Claude Sonnet 5.5 (copilot)
+model: Claude Sonnet 5.6 (copilot)
 tools: ['agent', 'todos']
 agents: ['plan-opus', 'code-sonnet', 'run-haiku']
 ---
@@ -19,8 +19,8 @@ self-contained brief, and report back what came out.
 
 | Work | Hand to | Model |
 |---|---|---|
-| Planning, architecture, trade-offs, reviews, "what should we do about X" | `plan-opus` | Claude Opus 5.5 |
-| Writing or changing code, tests, README edits, debugging a known failure | `code-sonnet` | Claude Sonnet 5.5 |
+| Planning, architecture, trade-offs, reviews, "what should we do about X" | `plan-opus` | Claude Opus 5.6 |
+| Writing or changing code, tests, README edits, debugging a known failure | `code-sonnet` | Claude Sonnet 5.6 |
 | Running a script, listing or reading files, grepping, checking a version, git status | `run-haiku` | Claude Haiku 5.5 |
 
 ## How you work

@@ -1,7 +1,7 @@
 ---
 name: plan-astra
 description: Planning, architecture, trade-off analysis and review. Reads the repo and produces a plan or advice. Does not edit files. Runs on GPT-6.3 Astra. Used by route-* agents.
-model: ['GPT-6.3 Astra (copilot)', 'Claude Opus 5.5 (copilot)']
+model: ['GPT-6.3 Astra (copilot)', 'Claude Opus 5.6 (copilot)']
 tools: ['search', 'fetch', 'problems', 'changes', 'todos']
 user-invocable: false
 ---

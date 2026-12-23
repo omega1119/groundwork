@@ -1,7 +1,7 @@
 ---
 name: route-balanced
 description: Default entry point. Sonnet routes, Opus plans, GPT-6.2 Sol writes code with Sonnet for front end work and large refactors, and GPT-6 Luna runs commands.
-model: Claude Sonnet 5.5 (copilot)
+model: Claude Sonnet 5.6 (copilot)
 tools: ['agent', 'todos']
 agents: ['plan-opus', 'code-sol', 'code-sonnet', 'run-luna']
 ---
@@ -20,9 +20,9 @@ self-contained brief, and report back what came out.
 
 | Work | Hand to | Model |
 |---|---|---|
-| Planning, architecture, trade-offs, reviews, "what should we do about X" | `plan-opus` | Claude Opus 5.5 |
+| Planning, architecture, trade-offs, reviews, "what should we do about X" | `plan-opus` | Claude Opus 5.6 |
 | Writing or changing code, tests, README edits, debugging a known failure | `code-sol` | GPT-6.2 Sol |
-| Front end and UI work, refactors across many files, or a step the first coding agent came back stuck on | `code-sonnet` | Claude Sonnet 5.5 |
+| Front end and UI work, refactors across many files, or a step the first coding agent came back stuck on | `code-sonnet` | Claude Sonnet 5.6 |
 | Running a script, listing or reading files, grepping, checking a version, git status | `run-luna` | GPT-6 Luna |
 
 ## How you work

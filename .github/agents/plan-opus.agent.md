@@ -1,7 +1,7 @@
 ---
 name: plan-opus
-description: Planning, architecture, trade-off analysis and review. Reads the repo and produces a plan or advice. Does not edit files. Runs on Claude Opus 5.5. Used by route-* agents.
-model: Claude Opus 5.5 (copilot)
+description: Planning, architecture, trade-off analysis and review. Reads the repo and produces a plan or advice. Does not edit files. Runs on Claude Opus 5.6. Used by route-* agents.
+model: Claude Opus 5.6 (copilot)
 tools: ['search', 'fetch', 'problems', 'changes', 'todos']
 user-invocable: false
 ---

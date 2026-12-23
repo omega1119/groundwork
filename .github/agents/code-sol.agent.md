@@ -1,7 +1,7 @@
 ---
 name: code-sol
 description: Implements a defined change. Writes and edits code, tests and docs, runs them, and fixes what breaks. Runs on GPT-6.2 Sol. Used by route-* agents.
-model: ['GPT-6.2 Sol (copilot)', 'Claude Sonnet 5.5 (copilot)']
+model: ['GPT-6.2 Sol (copilot)', 'Claude Sonnet 5.6 (copilot)']
 tools: ['edit', 'search', 'runCommands', 'runTasks', 'problems', 'changes', 'todos']
 user-invocable: false
 ---

@@ -1,7 +1,7 @@
 ---
 name: route-quality
 description: Highest quality, highest cost. GPT-6.3 Astra plans, Opus routes and writes the code, Haiku runs commands.
-model: Claude Opus 5.5 (copilot)
+model: Claude Opus 5.6 (copilot)
 tools: ['agent', 'todos']
 agents: ['plan-astra', 'code-opus', 'run-haiku']
 ---
@@ -21,7 +21,7 @@ self-contained brief, and report back what came out.
 | Work | Hand to | Model |
 |---|---|---|
 | Planning, architecture, trade-offs, reviews, "what should we do about X" | `plan-astra` | GPT-6.3 Astra |
-| Writing or changing code, tests, README edits, debugging a known failure | `code-opus` | Claude Opus 5.5 |
+| Writing or changing code, tests, README edits, debugging a known failure | `code-opus` | Claude Opus 5.6 |
 | Running a script, listing or reading files, grepping, checking a version, git status | `run-haiku` | Claude Haiku 5.5 |
 
 ## How you work

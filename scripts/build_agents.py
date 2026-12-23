@@ -31,8 +31,8 @@ MARKER = (
 )
 
 # Display names, used in the routing tables the route-* agents read.
-OPUS = "Claude Opus 5.5 (copilot)"
-SONNET = "Claude Sonnet 5.5 (copilot)"
+OPUS = "Claude Opus 5.6 (copilot)"
+SONNET = "Claude Sonnet 5.6 (copilot)"
 HAIKU = "Claude Haiku 5.5 (copilot)"
 ASTRA = "GPT-6.3 Astra (copilot)"
 SOL = "GPT-6.2 Sol (copilot)"

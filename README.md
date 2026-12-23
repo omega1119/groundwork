@@ -101,16 +101,16 @@ The generated files configure these primary models and routing choices:
 
 | Agent | Routes with | Plans | Writes code | Runs commands |
 |---|---|---|---|---|
-| `route-balanced` | Claude Sonnet 5.5 | Claude Opus 5.5 | GPT-6.2 Sol by default, Claude Sonnet 5.5 for selected tasks | GPT-6 Luna |
-| `route-anthropic` | Claude Sonnet 5.5 | Claude Opus 5.5 | Claude Sonnet 5.5 | Claude Haiku 5.5 |
+| `route-balanced` | Claude Sonnet 5.6 | Claude Opus 5.6 | GPT-6.2 Sol by default, Claude Sonnet 5.6 for selected tasks | GPT-6 Luna |
+| `route-anthropic` | Claude Sonnet 5.6 | Claude Opus 5.6 | Claude Sonnet 5.6 | Claude Haiku 5.5 |
 | `route-lean` | Gemini Helium, with GPT-6.2 Sol as fallback | GPT-6.2 Sol | GPT-6.2 Sol | MAI Code 2 Flash |
 | `route-openai` | GPT-6.2 Sol | GPT-6.3 Astra | GPT-6.2 Sol | GPT-6 Luna |
-| `route-quality` | Claude Opus 5.5 | GPT-6.3 Astra | Claude Opus 5.5 | Claude Haiku 5.5 |
+| `route-quality` | Claude Opus 5.6 | GPT-6.3 Astra | Claude Opus 5.6 | Claude Haiku 5.5 |
 
 `route-balanced` sends front end and UI work, refactors across many files, and steps Sol
 cannot finish to `code-sonnet`. It escalates a step at most once. This is separate from the
-model fallbacks in the worker files: `plan-astra` lists Claude Opus 5.5 as its fallback;
-`plan-sol` and `code-sol` list Claude Sonnet 5.5; `run-luna` and `run-mai-flash` list Claude
+model fallbacks in the worker files: `plan-astra` lists Claude Opus 5.6 as its fallback;
+`plan-sol` and `code-sol` list Claude Sonnet 5.6; `run-luna` and `run-mai-flash` list Claude
 Haiku 5.5.
 
 Do not edit the generated files by hand. [scripts/build_agents.py](scripts/build_agents.py)

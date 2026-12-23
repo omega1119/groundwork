@@ -17,8 +17,8 @@ delegates these kinds of work:
 
 | Kind of work | Model |
 |---|---|
-| Planning, architecture, trade-offs, reviews, advice | Claude Opus 5.5 |
-| Writing and changing code, tests and docs | GPT-6.2 Sol, with Claude Sonnet 5.5 for selected tasks |
+| Planning, architecture, trade-offs, reviews, advice | Claude Opus 5.6 |
+| Writing and changing code, tests and docs | GPT-6.2 Sol, with Claude Sonnet 5.6 for selected tasks |
 | Mechanical work: running a script, reading the file system, git state | GPT-6 Luna |
 
 The model picker holds one model for the whole chat. It has no setting that says "use Opus
@@ -38,10 +38,10 @@ Workers are hidden from the dropdown with `user-invocable: false`.
 
 | Agent | Model line | Tools | Job |
 |---|---|---|---|
-| `route-balanced` | `Claude Sonnet 5.5 (copilot)` | `agent`, `todos`. Names `plan-opus`, `code-sol`, `code-sonnet`, `run-luna` in `agents:`. | Splits your request into steps, delegates them and reports back. Edits nothing and runs nothing itself. |
-| `plan-opus` | `Claude Opus 5.5 (copilot)` | `search`, `fetch`, `problems`, `changes`, `todos`. No edit. | Planning, architecture, trade-offs, reviews. Returns a plan or advice, not code. |
-| `code-sol` | `GPT-6.2 Sol (copilot)`, then `Claude Sonnet 5.5 (copilot)` | `edit`, `search`, `runCommands`, `runTasks`, `problems`, `changes`, `todos` | Handles routine code, test and documentation changes. |
-| `code-sonnet` | `Claude Sonnet 5.5 (copilot)` | Same as `code-sol`. | Handles front end work, large refactors and steps `code-sol` cannot finish. |
+| `route-balanced` | `Claude Sonnet 5.6 (copilot)` | `agent`, `todos`. Names `plan-opus`, `code-sol`, `code-sonnet`, `run-luna` in `agents:`. | Splits your request into steps, delegates them and reports back. Edits nothing and runs nothing itself. |
+| `plan-opus` | `Claude Opus 5.6 (copilot)` | `search`, `fetch`, `problems`, `changes`, `todos`. No edit. | Planning, architecture, trade-offs, reviews. Returns a plan or advice, not code. |
+| `code-sol` | `GPT-6.2 Sol (copilot)`, then `Claude Sonnet 5.6 (copilot)` | `edit`, `search`, `runCommands`, `runTasks`, `problems`, `changes`, `todos` | Handles routine code, test and documentation changes. |
+| `code-sonnet` | `Claude Sonnet 5.6 (copilot)` | Same as `code-sol`. | Handles front end work, large refactors and steps `code-sol` cannot finish. |
 | `run-luna` | `GPT-6 Luna (copilot)`, then `Claude Haiku 5.5 (copilot)` | `search`, `runCommands`, `runTasks`, `problems`, `changes`. No edit. | Runs commands, reads files and reports the output verbatim. |
 
 Each subagent runs in its own context and has its own model preferences. `route-balanced`
@@ -65,7 +65,7 @@ itself is configured for Sonnet, so there is no need to change the picker betwee
 
 1. Open Copilot Chat and pick `route-balanced` in the agent dropdown.
 2. VS Code applies the `model:` line from the agent file, so the model picker should switch
-   to Claude Sonnet 5.5 by itself. Leave it alone.
+   to Claude Sonnet 5.6 by itself. Leave it alone.
 3. **Do not choose Copilot Fusion.** Fusion picks or combines models itself, which
    conflicts with the explicit routing.
 4. Talk normally. The routing agent splits the request and delegates.
@@ -75,13 +75,13 @@ The workers are hidden, so none of them can be picked to keep a whole chat on on
 ## Set it up in VS Code
 
 1. Use a recent VS Code with the GitHub Copilot Chat extension, signed in to an account
-   with access to Claude Sonnet 5.5, Claude Opus 5.5, GPT-6.2 Sol and GPT-6 Luna.
+   with access to Claude Sonnet 5.6, Claude Opus 5.6, GPT-6.2 Sol and GPT-6 Luna.
 2. Open this repo as the workspace folder, so VS Code finds `.github/agents/`. Check that
    `route-balanced.agent.md`, `plan-opus.agent.md`, `code-sol.agent.md`,
    `code-sonnet.agent.md` and `run-luna.agent.md` are all there.
 3. Open Chat and choose `route-balanced` from the agent dropdown. If it is missing, see
    Troubleshooting below.
-4. Confirm the model picker now shows Claude Sonnet 5.5.
+4. Confirm the model picker now shows Claude Sonnet 5.6.
 5. Run the test prompt below and check the result.
 
 ### Test prompt
@@ -122,20 +122,20 @@ baseline. Each combination shows in the agent dropdown as `route-<name>`:
 
 | Agent | Routes with | Plans | Writes code | Runs commands |
 |---|---|---|---|---|
-| `route-balanced` | Claude Sonnet 5.5 | Claude Opus 5.5 | GPT-6.2 Sol, then Claude Sonnet 5.5 | GPT-6 Luna |
-| `route-anthropic` | Claude Sonnet 5.5 | Claude Opus 5.5 | Claude Sonnet 5.5 | Claude Haiku 5.5 |
-| `route-quality` | Claude Opus 5.5 | GPT-6.3 Astra | Claude Opus 5.5 | Claude Haiku 5.5 |
+| `route-balanced` | Claude Sonnet 5.6 | Claude Opus 5.6 | GPT-6.2 Sol, then Claude Sonnet 5.6 | GPT-6 Luna |
+| `route-anthropic` | Claude Sonnet 5.6 | Claude Opus 5.6 | Claude Sonnet 5.6 | Claude Haiku 5.5 |
+| `route-quality` | Claude Opus 5.6 | GPT-6.3 Astra | Claude Opus 5.6 | Claude Haiku 5.5 |
 | `route-lean` | Gemini Helium | GPT-6.2 Sol | GPT-6.2 Sol | MAI Code 2 Flash |
 | `route-openai` | GPT-6.2 Sol | GPT-6.3 Astra | GPT-6.2 Sol | GPT-6 Luna |
 
-In `route-balanced`, GPT-6.2 Sol takes code first and Claude Sonnet 5.5 takes front end
+In `route-balanced`, GPT-6.2 Sol takes code first and Claude Sonnet 5.6 takes front end
 work, refactors across many files, and any step Sol comes back stuck on. A step is
 escalated once at most.
 
 Why these four, as of December 2026:
 
 - **Copilot bills per token**, so what a model costs per finished task matters more than
-  its list price. GPT-6.2 Sol and Claude Sonnet 5.5 have the same list price, but Sol used
+  its list price. GPT-6.2 Sol and Claude Sonnet 5.6 have the same list price, but Sol used
   far fewer tokens per task in public agentic coding benchmarks, a few points behind on
   score. That is the bet `route-balanced` makes.
 - **Claude Haiku 5.5 costs five times as much above 100K input tokens.** GPT-6 Luna has
@@ -190,7 +190,7 @@ list shows them. `model:` also accepts a list, which VS Code reads as a preferen
 so a fallback can be named:
 
 ```yaml
-model: ['Claude Opus 5.5 (copilot)', 'Claude Sonnet 5.5 (copilot)']
+model: ['Claude Opus 5.6 (copilot)', 'Claude Sonnet 5.6 (copilot)']
 ```
 
 If the value does not match, VS Code silently uses whichever model is currently selected,
